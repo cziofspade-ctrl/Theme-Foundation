@@ -1,0 +1,544 @@
+/* SillyTavern Theme Foundation · 1.19.0 · 自定义 CSS（加载在原生样式之后） */
+
+/* 01 · 主题接口 */
+/* @design 全局设计系统
+ * 直接在本文件各模块内完成新主题，不另起框架，也不在末尾追加一串修补覆盖。
+ * 先确定完整的色彩与语义色、UI/标题/正文/代码字体层级、图标语言、材质、边框、
+ * 间距和动效节奏。追求精致、优雅和清晰；避免粗大图标及无功能的装饰堆砌。
+ * 下列值仅是接通酒馆主题设置的功能基线，不是必须沿用的视觉方案。
+ * 背景、菜单、选项、状态和所有下拉都必须重新设计；不能只改聊天区或全局颜色。
+ * 字体只落到文字节点，不覆盖 Font Awesome 的 font-family/font-weight。
+ * 保留原生显隐、键盘操作、翻页和生成状态；装饰不得遮挡点击或替换真实信息。
+ * 浅色/深色、长中文名、长英文词、窄屏、触屏、200% 缩放均需逐项检查。
+ */
+:root {
+  --tf-text: var(--SmartThemeBodyColor, CanvasText);
+  --tf-muted: var(--SmartThemeEmColor, GrayText);
+  --tf-accent: var(--SmartThemeQuoteColor, Highlight);
+  --tf-line: var(--SmartThemeBorderColor, GrayText);
+  --tf-panel: var(--SmartThemeBlurTintColor, Canvas);
+  --tf-chat: var(--SmartThemeChatTintColor, Canvas);
+  --tf-user: var(--SmartThemeUserMesBlurTintColor, transparent);
+  --tf-assistant: var(--SmartThemeBotMesBlurTintColor, transparent);
+  --tf-surface: var(--tf-panel);
+  --tf-hover: color-mix(in srgb, var(--tf-accent) 12%, var(--tf-surface));
+  --tf-selected: color-mix(in srgb, var(--tf-accent) 22%, var(--tf-surface));
+  --tf-success: var(--okGreen, #24844b);
+  --tf-warning: #b77918;
+  --tf-danger: var(--fullred, #c43d4c);
+  --tf-info: var(--tf-accent);
+  --tf-ui-font: var(--mainFontFamily, system-ui);
+  --tf-body-font: var(--mainFontFamily, system-ui);
+  --tf-heading-font: var(--tf-ui-font);
+  --tf-code-font: ui-monospace, monospace;
+  --tf-radius: 0.35rem;
+  --tf-gap: 0.5rem;
+  --tf-focus: var(--tf-accent);
+  --tf-top-icon: 14px;
+  --tf-top-hit: 36px;
+  --tf-scroll-size: 5px;
+  --tf-scroll-thumb: color-mix(in srgb, var(--tf-text) 35%, transparent);
+  --tf-scroll-hover: color-mix(in srgb, var(--tf-text) 60%, transparent);
+  --tf-action-hit: 36px;
+  --tf-footer-inset: 0.5rem;
+  --tf-footer-bottom: calc(var(--swipeCounterHeight, 16px) + var(--swipeCounterMargin, 5px) + 0.5rem);
+  --tf-reasoning-limit: 60vh;
+  --tf-reasoning-open: 0ms;
+  --tf-reasoning-close: 0ms;
+  --tf-motion: 0ms;
+  --tf-ease: ease;
+}
+
+/* 02 · 通用文字控件与按钮 */
+/* @design 表单与动作语言
+ * 设计 text/search/password/number/textarea 的背景、边框、占位文字、标签及帮助文字；
+ * 覆盖 hover、focus-visible、readonly、disabled、invalid、选中与错误反馈。
+ * 按钮区分主操作、次操作、危险操作、图标按钮与开关；不能只靠颜色传达状态。
+ * checkbox/radio 覆盖 checked、indeterminate、focus-visible、disabled，保留可见勾选。
+ * 数字微调、复制、恢复默认等操作保持可用；避免全局固定宽度或隐藏原生数字按钮。
+ */
+body :is(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]), textarea):not(.mes_text *, .mes_reasoning *) {
+  color: var(--tf-text);
+  background-color: var(--tf-surface);
+  border-color: var(--tf-line);
+  border-radius: var(--tf-radius);
+  font-family: var(--tf-ui-font);
+  caret-color: var(--tf-accent);
+}
+body :is(input, textarea)::placeholder { color: var(--tf-muted); }
+body :is(input, textarea)[readonly] { border-style: dashed; }
+body :is(input, textarea, select):user-invalid { outline: 1px solid var(--tf-danger); }
+body :is(.menu_button, .right_menu_button, button):not(.mes_text *, .mes_reasoning *) {
+  color: var(--tf-text);
+  border-color: var(--tf-line);
+  border-radius: var(--tf-radius);
+  background-color: var(--tf-surface);
+}
+body :is(.menu_button, .right_menu_button, button):not(:disabled, [aria-disabled="true"]):hover {
+  background-color: var(--tf-hover);
+}
+body :is(.menu_button, .right_menu_button, button):not(:disabled, [aria-disabled="true"]):active {
+  background-color: var(--tf-selected);
+}
+body :is(input, textarea, select, button, .menu_button, .right_menu_button, .mes_button, summary, a):focus-visible {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: 2px;
+}
+body :is(input, textarea, select, button, .menu_button):is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+body :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--tf-accent); }
+body input[type="checkbox"]:indeterminate { outline: 1px dashed var(--tf-focus); }
+body .red_button { color: var(--tf-danger); }
+
+/* 03 · 所有菜单与下拉 */
+/* @design 下拉完整性
+ * 原生 select（单选、多选、optgroup、option）、Select2 单选/多选与搜索、
+ * jQuery UI autocomplete/menu、slash 自动完成、工具菜单、右键菜单都要逐项设计。
+ * 设计展开面、箭头、分组标题、分隔线、长选项、空结果、加载、已选标签及删除键；
+ * 覆盖默认/hover/键盘高亮/selected/disabled/展开/关闭/搜索焦点状态和内部滚动条。
+ * Select2 弹层挂在 body 下，不只给设置面板内的 select 写样式。
+ * 原生系统选择器在 Safari/移动端可能由系统绘制；CSS 无法保证其选项和滚动条外观。
+ * 若正式主题要求这些平台完全一致，需要额外 UI 实现并单独验证，不能谎称纯 CSS 已覆盖。
+ * 不强制菜单项 display，不以高度裁掉插件动作；窄屏菜单不得伸出视口。
+ */
+body select {
+  color: var(--tf-text);
+  background-color: var(--tf-surface);
+  border-color: var(--tf-line);
+  border-radius: var(--tf-radius);
+  font-family: var(--tf-ui-font);
+}
+body select :is(option, optgroup) { color: var(--tf-text); background-color: var(--tf-surface); }
+body select option:checked { background-color: var(--tf-selected); }
+body select :is(option, optgroup):disabled { color: var(--tf-muted); }
+body :is(.select2-container--default, .select2-container--classic) .select2-selection,
+body :is(.select2-dropdown, .ui-autocomplete, .ui-menu, .list-group, .options-content, #extensionsMenu, .ctx-menu, #character_context_menu, .autoComplete, .autoComplete-details) {
+  color: var(--tf-text);
+  background-color: var(--tf-surface);
+  border-color: var(--tf-line);
+  border-radius: var(--tf-radius);
+}
+body .select2-container .select2-selection__rendered { color: var(--tf-text); }
+body .select2-container .select2-selection__placeholder { color: var(--tf-muted); }
+body .select2-container .select2-selection__choice {
+  color: var(--tf-text);
+  background-color: var(--tf-selected);
+  border-color: var(--tf-line);
+}
+body .select2-container .select2-selection__choice__remove { color: var(--tf-muted); }
+body .select2-container--open .select2-selection,
+body .select2-container--focus .select2-selection { outline: 2px solid var(--tf-focus); }
+body .select2-container--disabled .select2-selection { opacity: 0.55; }
+body .select2-results__option[aria-selected="true"] { background-color: var(--tf-selected); color: var(--tf-text); }
+body .select2-results__option--highlighted[aria-selected],
+body .ui-menu .ui-menu-item-wrapper.ui-state-active {
+  background-color: var(--tf-hover);
+  color: var(--tf-text);
+}
+body .select2-results__option[aria-disabled="true"] { color: var(--tf-muted); }
+body :is(.options-content, #extensionsMenu, .ctx-menu, #character_context_menu, .autoComplete-wrap, .autoComplete-detailsWrap) {
+  max-width: calc(100vw - 1rem);
+  overflow-wrap: anywhere;
+}
+body :is(.options-content, #extensionsMenu) { overflow-y: auto; overscroll-behavior: contain; }
+body :is(.options-content > a, .list-group-item) { color: var(--tf-text); background-color: transparent; }
+body :is(.options-content > a, .list-group-item):is(:hover, :focus-visible) { background-color: var(--tf-hover); }
+body .autoComplete > .item.selected,
+body .ctx-menu .ctx-item:hover { background-color: var(--tf-selected); }
+body .autoComplete > .item.not-selectable { color: var(--tf-muted); }
+
+/* 04 · 纤细滚动条：只改变外观，不替容器创建滚动布局 */
+/* @design 滚动反馈
+ * 保持横纵约 5px 的细线基准，将轨道/滑块/hover/active 与主题语义色关联。
+ * 检查聊天、侧栏、抽屉、内折叠、弹窗、Select2、自动完成、预设、世界书、角色、
+ * Persona、输入框、代码、横向工具条和思维链。触屏不能依赖 hover 才看得见滚动条。
+ * Firefox 使用 thin（系统决定像素宽度）；WebKit/Chromium 使用明确的 5px。
+ * 不使用 scrollbar-width:none，也不以滚动进度装饰代替可操作滚动条。
+ */
+html { scrollbar-color: var(--tf-scroll-thumb) transparent; }
+* { scrollbar-width: thin; }
+/* Chromium 支持标准属性时会盖过伪元素；此分支恢复精确横纵尺寸。 */
+@supports selector(::-webkit-scrollbar) {
+  * { scrollbar-width: auto; scrollbar-color: auto; }
+  ::-webkit-scrollbar { width: var(--tf-scroll-size); height: var(--tf-scroll-size); }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-track:hover { background: transparent; }
+  /* 与原生方向选择器同级，清除厚边框，确保 5px 内仍有可见滑块。 */
+  ::-webkit-scrollbar-thumb:vertical, ::-webkit-scrollbar-thumb:horizontal {
+    background: var(--tf-scroll-thumb); border: 0; border-radius: 999px; box-shadow: none;
+  }
+  body.movingUI ::-webkit-scrollbar-thumb:vertical { border: 0; }
+  ::-webkit-scrollbar-thumb:vertical:hover, ::-webkit-scrollbar-thumb:horizontal:hover { background: var(--tf-scroll-hover); }
+  ::-webkit-scrollbar-thumb:vertical:active, ::-webkit-scrollbar-thumb:horizontal:active { background: var(--tf-accent); }
+  ::-webkit-scrollbar-corner { background: transparent; }
+}
+
+/* 05 · 顶部导航、设置页与抽屉 */
+/* @design 导航与设置
+ * 默认图标字形约 14px；点击区与字形分开处理。新主题重新设计颜色、图标和状态反馈。
+ * 覆盖连接/API、生成设置、格式化、世界书、用户设置、背景、扩展、Persona、角色入口。
+ * 设计 openIcon/closedIcon、连接成功/断开、焦点、hover、按下，以及标题和帮助层级。
+ * .drawer-content 的 openDrawer/closedDrawer、左右 fillLeft/fillRight、弹出与最大化
+ * 均须检查；保留原生定位、层级、安全区和 JS 开关，不用 display:block 强制打开。
+ * 内部 .inline-drawer-header/content 与 .inline-drawer-icon.up/down 同步设计。
+ */
+#top-settings-holder { color: var(--tf-text); }
+#top-settings-holder > .drawer { flex: 1 1 0; min-width: 0; }
+#top-settings-holder > .drawer > .drawer-toggle { width: 100%; }
+#top-settings-holder > .drawer > .drawer-toggle > .drawer-icon {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--tf-top-hit);
+  font-size: var(--tf-top-icon);
+}
+body .drawer-content {
+  color: var(--tf-text);
+  background-color: var(--tf-panel);
+  border-color: var(--tf-line);
+}
+body :is(.drawer-content, .popup) :is(h1, h2, h3, h4) { font-family: var(--tf-heading-font); }
+body .inline-drawer-header { color: var(--tf-text); border-color: var(--tf-line); }
+body .inline-drawer-header:has(.inline-drawer-icon.up) { background-color: var(--tf-selected); }
+body .inline-drawer-content { color: var(--tf-text); }
+body #movingDivs > div { background-color: var(--tf-panel); border-color: var(--tf-line); }
+
+/* 06 · 聊天背景与消息 */
+/* @design 阅读空间与消息层级
+ * 设计 #bg1/#bg_custom 背景、#sheld 外壳、#chat 阅读面、AI/用户/系统消息以及欢迎页。
+ * 区分 ordinary、body.bubblechat、body.documentstyle；不要用一种布局强行覆盖三者。
+ * 确定气泡或非气泡语言、留白、边界、长消息节奏、删除选择和隐藏消息提示。
+ * 检查背景图片/视频、Fast UI、No Shadows；不得关掉用户背景或插入主题固定文案。
+ * 欢迎页 .welcomePanel、.recentChat 和 #show_more_messages 也要有一致设计。
+ */
+#chat { background-color: var(--tf-chat); color: var(--tf-text); }
+#chat .mes { border-color: var(--tf-line); }
+#chat .mes[is_user="false"] { background-color: var(--tf-assistant); }
+#chat .mes[is_user="true"] { background-color: var(--tf-user); }
+#chat .mes_block { min-width: 0; }
+#chat :is(.welcomePanel, .recentChat) { border-color: var(--tf-line); }
+#show_more_messages { color: var(--tf-accent); }
+
+/* 07 · 头像、姓名与信息排版 */
+/* @design 助手身份
+ * 主动设计 AI 助手头像、姓名、时间、模型来源、楼层号、token/耗时及群组身份。
+ * 用户身份使用同一层级系统；长名可换行，图标不能压住姓名或时间。
+ * 不预设拱形裁切、超大姓名或与头像重叠的构图。尊重头像显示模式和群组拼图。
+ * .mes_ghost/隐藏标记必须可辨；documentstyle 的信息隐藏继续由酒馆设置控制。
+ */
+#chat .ch_name > .flex-container { min-width: 0; }
+#chat .name_text { overflow-wrap: anywhere; font-family: var(--tf-heading-font); }
+#chat :is(.timestamp, .mesIDDisplay, .mes_timer, .tokenCounterDisplay) { color: var(--tf-muted); }
+#chat .mesAvatarWrapper { flex-shrink: 0; }
+
+/* 08 · 正文、Markdown 与媒体 */
+/* @design 正文排版
+ * 设计段落、h1-h6、粗体、斜体、下划线、删除线、链接、列表、任务列表、分隔线，
+ * 以及 inline code、代码块、语法高亮 .hljs-*、.code-copy、引用与嵌套引用、表格。
+ * 同时覆盖思维链中的 Markdown；代码保持等宽，超宽代码/表格局部横向滚动。
+ * 图片/视频/附件、媒体切换按钮和原生 details/summary 也须设计；不重置自定义卡片所有后代。
+ * 引用与表格长文本必须可读；复制代码按钮不能被 overflow 或装饰盖住。
+ */
+#chat :is(.mes_text, .mes_reasoning) { font-family: var(--tf-body-font); overflow-wrap: anywhere; }
+#chat :is(.mes_text, .mes_reasoning) :is(pre, code) { font-family: var(--tf-code-font); }
+#chat :is(.mes_text, .mes_reasoning) pre { max-width: 100%; overflow-x: auto; }
+#chat :is(.mes_text, .mes_reasoning) table { display: block; max-width: 100%; overflow-x: auto; }
+#chat :is(.mes_text, .mes_reasoning) :is(td, th, blockquote) { border-color: var(--tf-line); }
+#chat :is(.mes_text, .mes_reasoning) a { color: var(--tf-accent); }
+#chat .edit_textarea { box-sizing: border-box; width: 100%; resize: vertical; }
+
+/* 09 · AI 消息底部操作与翻页 */
+/* @design 消息操作
+ * 重做编辑/复制/删除/更多/书签/分支等按钮及左右翻页、页码、swipe picker。
+ * AI 操作必须在消息底部；保留下方独立操作带、正文避让、横向滚动及触屏命中区域。
+ * 常态、hover、focus-visible、按下、展开更多、编辑、生成、翻页、删除选择都需检查。
+ * 不制作依赖悬停才能找到的隐藏按钮；不强制展开 extraMesButtons，也不强制显示编辑按钮。
+ * JS 管理 display 和内联宽度；展开设置 expandMessageActions、hideAllSwipeButtons、
+ * swipeAllMessages、documentstyle 旧楼层隐藏行为仍按原生设置执行。
+ */
+/* 以消息为定位基准；同一机制适配三种聊天模式，无需移动 DOM 或改事件绑定。 */
+body #chat .mes[is_user="false"] {
+  position: relative;
+  padding-bottom: calc(var(--tf-footer-bottom) + var(--tf-action-hit) + 1rem);
+}
+body #chat .mes[is_user="false"] > .mes_block,
+body #chat .mes[is_user="false"] > .mes_block > .ch_name { position: static; }
+body #chat .mes[is_user="false"] > .mes_block > .ch_name > :is(.mes_buttons, .mes_edit_buttons) {
+  position: absolute;
+  top: auto;
+  bottom: var(--tf-footer-bottom);
+  left: calc(var(--tf-footer-inset) + var(--tf-action-hit) + var(--tf-gap));
+  right: calc(var(--tf-footer-inset) + var(--tf-action-hit) + var(--tf-gap));
+  height: calc(var(--tf-action-hit) + var(--tf-scroll-size));
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  float: none;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  z-index: 1;
+}
+body #chat .mes[is_user="false"] .ch_name .extraMesButtons {
+  flex-shrink: 0;
+  align-items: center;
+}
+body #chat .mes[is_user="false"] .ch_name :is(.mes_button, .mes_edit_buttons > .menu_button) {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  min-width: var(--tf-action-hit);
+  min-height: var(--tf-action-hit);
+  line-height: var(--tf-action-hit);
+  text-align: center;
+  padding: 0;
+  margin-block: 0;
+  opacity: 1;
+}
+body #chat .mes[is_user="false"] > :is(.swipe_left, .swipeRightBlock) {
+  top: auto;
+  bottom: var(--tf-footer-bottom);
+  margin: 0;
+  z-index: 1;
+}
+body #chat .mes[is_user="false"] > .swipe_left { left: var(--tf-footer-inset); }
+body #chat .mes[is_user="false"] > .swipeRightBlock { right: var(--tf-footer-inset); }
+body #chat .mes[is_user="false"] :is(.swipe_left, .swipe_right) {
+  width: var(--tf-action-hit);
+  height: var(--tf-action-hit);
+}
+body #chat .mes[is_user="false"] > .swipeRightBlock .swipes-counter {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+@media (pointer: coarse) {
+  :root { --tf-action-hit: 44px; }
+}
+
+/* 10 · 思维链 */
+/* @design 思维链全套设计
+ * 为 .mes_reasoning_details 折叠框、summary、header_block/header、header_title、arrow
+ * 分别设计层级；保留真实标题和耗时，不以伪元素文案替代动态信息。
+ * 展开内容 .mes_reasoning、内部双向滚动条、Markdown、reasoning_edit_textarea，
+ * actions 内编辑/确认/取消/删除/复制/全部收起都必须设计；窄屏允许按钮换行。
+ * 覆盖 [open]、[data-state="none"/"thinking"/"done"/"hidden"]、
+ * [data-has-content="true"]、编辑与无正文状态；hidden 不代表可透露隐藏思维链。
+ * 颜色、字体、字号、间距、限高、标题装饰、生成反馈、开合动画由新主题决定。
+ * 设置 --tf-reasoning-open/close 和 --tf-ease 设计双向动画；不支持 details-content
+ * 或 interpolate-size 的浏览器即时开合。不要只写展开动画却声称收起也有过渡。
+ * 流式更新不能反复播放段落入场；原生显隐、复制/编辑按钮及状态由酒馆控制。
+ */
+#chat .mes_reasoning_details { min-width: 0; color: var(--tf-text); }
+#chat .mes_reasoning_summary { flex-wrap: wrap; }
+#chat .mes_reasoning_header_block { min-width: 0; }
+#chat .mes_reasoning_header {
+  min-width: 0;
+  background-color: var(--tf-surface);
+  border-color: var(--tf-line);
+  color: var(--tf-text);
+}
+#chat .mes_reasoning_header_title { overflow-wrap: anywhere; }
+#chat .mes_reasoning_actions { flex-wrap: wrap; gap: var(--tf-gap); }
+#chat .mes_reasoning {
+  box-sizing: border-box;
+  max-height: var(--tf-reasoning-limit);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--tf-text);
+  border-color: var(--tf-line);
+}
+#chat .reasoning_edit_textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-height: var(--tf-reasoning-limit);
+  resize: vertical;
+}
+#chat .mes_reasoning_details[data-state="thinking"] { --tf-line: var(--tf-accent); }
+#chat .mes_reasoning_details[data-state="hidden"] .mes_reasoning_header { color: var(--tf-muted); }
+@supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+  #chat .mes_reasoning_details { interpolate-size: allow-keywords; }
+  #chat .mes_reasoning_details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size var(--tf-reasoning-close) var(--tf-ease),
+      content-visibility var(--tf-reasoning-close) allow-discrete;
+  }
+  #chat .mes_reasoning_details[open]::details-content {
+    block-size: auto;
+    transition-duration: var(--tf-reasoning-open);
+  }
+  #chat .mes_reasoning_details:is([data-state="thinking"], :has(.reasoning_edit_textarea))::details-content {
+    transition: none;
+  }
+}
+
+/* 11 · 底部输入栏与工具 */
+/* @design 输入工作区
+ * 设计 #send_form、#nonQRFormItems、#send_textarea、左右工具区、发送、停止生成、
+ * 附件、语音、连接状态、#options/.options-content、#extensionsMenu 和快捷回复。
+ * 菜单共用第 03 节；快捷回复 #qr--bar 的按钮、编辑/禁用/空栏也要有视觉入口。
+ * 保留自动增高、草稿、附件和插件原生显隐；不插入遮住输入文字的占位装饰。
+ * 检查移动软键盘、横屏、安全区、长工具列表；不要覆盖酒馆已处理的安全区两次。
+ */
+#send_form { background-color: var(--tf-panel); border-color: var(--tf-line); }
+#send_textarea { font-family: var(--tf-body-font); color: var(--tf-text); }
+#nonQRFormItems { min-width: 0; }
+#send_form :is(#leftSendForm, #rightSendForm) { flex-shrink: 0; }
+#qr--bar .qr--button { border-color: var(--tf-line); color: var(--tf-text); }
+
+/* 12 · 角色、详情与收藏 */
+/* @design 角色管理
+ * 设计角色/群组列表、搜索/排序/标签/分页、选中/收藏/空状态以及批量选择。
+ * 覆盖 .character_select/.group_select、.character_name_block、.ch_description、
+ * #avatar_div/#avatar_load_preview/#avatar_controls、#rm_ch_create_block 详情编辑和操作按钮。
+ * 收藏 #HotSwapWrapper、群组拼图、角色弹出页、删除/导入/导出/新聊天按钮均须统一。
+ * 保留用户头像比例偏好；标题和描述的省略规则需让信息仍可辨认。
+ */
+#rm_print_characters_block :is(.character_select, .group_select) { border-color: var(--tf-line); }
+#rm_print_characters_block :is(.character_select, .group_select):hover { background-color: var(--tf-hover); }
+#avatar_controls .form_create_bottom_buttons_block { flex-wrap: wrap; }
+#rm_ch_create_block { min-width: 0; }
+#HotSwapWrapper .hotswap.avatars_inline { overflow-x: auto; }
+#HotSwapWrapper .hotswap.avatars_inline > .avatar { flex-shrink: 0; }
+
+/* 13 · 用户 Persona */
+/* @design Persona 页面
+ * 设计 #user-settings-block、#user_avatar_block 的头像卡、名称、选中、搜索/排序/分页、
+ * Persona 描述、位置、深度、关联世界书、默认/锁定、上传/裁切/删除与备份操作。
+ * 与角色管理共享组件语言，但清楚区分当前用户身份与助手身份。
+ */
+#user_avatar_block .avatar-container { border-color: var(--tf-line); }
+#user_avatar_block .avatar-container:hover { background-color: var(--tf-hover); }
+#user_avatar_block .avatar-container.selected { background-color: var(--tf-selected); }
+#persona_description { font-family: var(--tf-body-font); }
+
+/* 14 · 预设管理器 */
+/* @design 预设与提示词
+ * 覆盖预设选择/保存/另存/导入/导出/删除、采样参数、模型选择和高级设置。
+ * #completion_prompt_manager/list、.completion_prompt_manager_prompt、拖动手柄、
+ * 启用/禁用/覆盖/警告、token 数、操作图标、编辑弹窗和长提示词都需主动设计。
+ * 维持拖动排序、原生状态和数值编辑；下拉复用第 03 节，滑杆复用第 16 节。
+ */
+#completion_prompt_manager { min-width: 0; }
+#completion_prompt_manager_list { border-color: var(--tf-line); }
+#completion_prompt_manager_list .completion_prompt_manager_prompt { color: var(--tf-text); }
+#completion_prompt_manager_list .completion_prompt_manager_prompt:hover { background-color: var(--tf-hover); }
+
+/* 15 · 世界书 */
+/* @design 世界书界面
+ * 设计书目选择、多选、搜索、排序/分页、全局参数、条目标题、状态、关键词、内容、
+ * 备注、扫描/递归/触发参数、启用/禁用、拖动排序、复制/移动/删除与展开编辑状态。
+ * 只保留名称输入框约 8em 最小宽度这个固定布局要求；其他输入框和下拉自由设计，
+ * 不给它们套用名称宽度，也不强制条目正文独占一整行。
+ * 下面的 flex 基准仅为名称留空间，相邻控制组可换行；不修改其他输入控件 min-width。
+ */
+#WorldInfo .world_entry .inline-drawer-header { flex-wrap: wrap; }
+#WorldInfo .world_entry .world_entry_thin_controls { flex: 1 1 auto; min-width: 0; }
+#WorldInfo .world_entry .world_entry_thin_controls > .flex-container { flex-wrap: wrap; min-width: 0; }
+#WorldInfo .world_entry .WIEntryTitleAndStatus { flex: 1 1 12em; flex-wrap: wrap; }
+#WorldInfo .world_entry .WIEntryTitleAndStatus > .flex-container { flex: 1 1 8em; min-width: 8em; }
+#WorldInfo .world_entry .WIEntryTitleAndStatus textarea[name="comment"] { min-width: 8em; width: 100%; }
+
+/* 16 · 数值滑杆（Range / Neo / jQuery UI / Zen） */
+/* @design 滑杆完整设计
+ * 普通与扩展 input[type=range]、Neo 的 .neo-range-slider + .neo-range-input，
+ * jQuery UI .ui-slider（horizontal/vertical、range-min/range-max）、Zen 带数字手柄均覆盖。
+ * .doubleRangeContainer 双向滑杆与 datalist 刻度也需设计；保留脚本 --value 驱动的填充，
+ * 以及两半的方向、15px markerWidth、轨道几何与刻度对应，不按普通 range 重置布局。
+ * 分别设计轨道、滑块、填充、数值输入/标签、hover、focus-visible、active/拖动、disabled。
+ * 默认原生 range 保留浏览器真实进度绘制，用 accent-color 接入主题；如换自绘轨道，
+ * WebKit track/thumb 与 Firefox track/progress/thumb 必须分别写，不能合并伪元素选择器。
+ * Chromium 自绘 track 无通用 CSS 实时 value 比例；不得用固定百分比伪装填充。
+ * 如需自绘动态填充，需提供并验证同步值的额外脚本，否则保留原生绘制。
+ * Zen 在 power-user.js 用 50px 手柄计算偏移：不得缩成圆点、改宽度或清除 inline margin-left。
+ * 保留手柄里的数字、Off/All、双击输入和键盘操作。Zen 默认不创建 range 填充节点，
+ * 不凭空画固定填充；需要时先改造初始化并测试。不继承珍珠形状。
+ */
+body input[type="range"] {
+  accent-color: var(--tf-accent);
+  cursor: pointer;
+}
+body input[type="range"]:not(.doubleRangeContainer input) {
+  appearance: auto;
+  height: 1.5rem;
+  background: transparent;
+  box-shadow: none;
+  filter: none;
+}
+body input[type="range"]:not(.doubleRangeContainer input)::-webkit-slider-thumb { all: revert; }
+body .doubleRangeContainer { --SmartThemeBodyColor: var(--tf-line); --SmartThemeQuoteColor: var(--tf-accent); }
+body .doubleRangeContainer datalist { color: var(--tf-muted); font-variant-numeric: tabular-nums; }
+body .doubleRangeContainer .doubleRangeInputContainer:has(> input:disabled)::after { opacity: 0.55; }
+/* 仅解除 Neo 原生 important 的自绘外观，恢复浏览器可用的真实轨道/进度/滑块。 */
+body input[type="range"].neo-range-slider {
+  -webkit-appearance: auto !important;
+  appearance: auto !important;
+  height: 1.5rem !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  filter: none;
+}
+body input[type="range"]:not(:disabled):hover { filter: brightness(1.1); }
+body input[type="range"]:not(:disabled):active { filter: brightness(1.2); }
+body :is(.neo-range-input, .range-block-counter input) { font-variant-numeric: tabular-nums; }
+body .ui-slider.ui-widget-content { background: var(--tf-surface); border-color: var(--tf-line); }
+body .ui-slider .ui-slider-range { background: var(--tf-accent); }
+body .ui-slider .ui-slider-handle {
+  background: var(--tf-surface);
+  color: var(--tf-text);
+  border-color: var(--tf-line) !important;
+  font-variant-numeric: tabular-nums;
+}
+body .ui-slider .ui-slider-handle:is(:hover, .ui-state-hover) { background: var(--tf-hover); }
+body .ui-slider .ui-slider-handle:is(:focus-visible, .ui-state-focus) { outline: 2px solid var(--tf-focus); outline-offset: 2px; }
+body .ui-slider .ui-slider-handle:is(:active, .ui-state-active) { background: var(--tf-selected); }
+body .ui-slider.ui-state-disabled { opacity: 0.55; }
+body .ui-slider.ui-state-disabled .ui-slider-handle { filter: none; cursor: not-allowed; }
+
+/* 17 · 弹窗、通知与加载 */
+/* @design 系统反馈
+ * 设计 dialog.popup、popup-body/content/controls、确认/取消/危险按钮、关闭键、遮罩，
+ * 以及长内容、输入弹窗、图片裁切、swipe picker、拖动窗口与 tooltip。
+ * Toast 的 success/info/warning/error、标题/正文/关闭/进度条需有统一语义且可区分。
+ * 设计 #preloader、#load-spinner、连接/生成/导入等待、错误/空状态；保留真实文案和状态图标。
+ * 不通过 transform/opacity 的全局重置破坏 Toast 或弹窗脚本显隐。
+ */
+body .popup { color: var(--tf-text); background-color: var(--tf-panel); border-color: var(--tf-line); }
+body .popup::backdrop { background-color: color-mix(in srgb, CanvasText 30%, transparent); }
+body .popup-controls { flex-wrap: wrap; gap: var(--tf-gap); }
+#toast-container > .toast { color: var(--tf-text); background-color: var(--tf-panel); }
+#toast-container > .toast-success { border-inline-start: 3px solid var(--tf-success); }
+#toast-container > .toast-info { border-inline-start: 3px solid var(--tf-info); }
+#toast-container > .toast-warning { border-inline-start: 3px solid var(--tf-warning); }
+#toast-container > .toast-error { border-inline-start: 3px solid var(--tf-danger); }
+#toast-container .toast-progress { background-color: var(--tf-accent); }
+#toast-container :is(.toast-title, .toast-message, .toast-close-button) { color: var(--tf-text); }
+#preloader { background-color: var(--tf-panel); color: var(--tf-text); }
+
+/* 18 · 动效与可访问性 */
+/* @design 动效计划
+ * 为菜单开合、抽屉、折叠、消息操作反馈、发送/停止、加载和 Toast 制定一致节奏。
+ * --tf-motion 默认 0ms，正式主题按风格设定；优先具体属性，避免 transition:all。
+ * 思维链开合在第 10 节设计。不要在流式消息每次更新时重复播放动画。
+ * reduced-motion 下取消自定义位移/缩放/循环装饰，保留可辨的静态状态；
+ * forced-colors 下检查控件边界、焦点和滑杆；不重写原生脚本管理的 display。
+ */
+body :is(.menu_button, .right_menu_button, .select2-selection) {
+  transition: background-color var(--tf-motion) var(--tf-ease), border-color var(--tf-motion) var(--tf-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --tf-motion: 0ms; --tf-reasoning-open: 0ms; --tf-reasoning-close: 0ms; }
+}
+@media (forced-colors: active) {
+  :root { --tf-focus: Highlight; --tf-line: CanvasText; --tf-scroll-thumb: ButtonText; }
+  body :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { forced-color-adjust: auto; }
+}
