@@ -7,6 +7,11 @@
  * 间距和动效节奏。追求精致、优雅和清晰；避免粗大图标及无功能的装饰堆砌。
  * 下列值仅是接通酒馆主题设置的功能基线，不是必须沿用的视觉方案。
  * 背景、菜单、选项、状态和所有下拉都必须重新设计；不能只改聊天区或全局颜色。
+ * 所有主要面板的背景、材质、透明度和视觉层级都须主动设计。transparent 仅用于
+ * 中性清理，不是永久透明要求，不得因母版默认值而无意识保留透明底面。
+ * 顶部及左右面板、下拉、设置/折叠区、预设/列表、聊天/消息、弹窗/浮层逐项落实；
+ * 可用不透明、半透明、玻璃、渐变或纹理，不强制相同背景或统一透明度。
+ * 保证文字对比、层次与整体语言协调；直接替换对应模块的中性规则，不在末尾补丁覆盖。
  * 字体只落到文字节点，不覆盖 Font Awesome 的 font-family/font-weight。
  * 保留原生显隐、键盘操作、翻页和生成状态；装饰不得遮挡点击或替换真实信息。
  * 第一梯队（最高优先级）：聊天整体、AI 头像与姓名、思维链、Markdown 引用框。
@@ -117,6 +122,11 @@ body .red_button { color: var(--tf-danger); }
  * --tf-icon-stroke 供未来自有线性 SVG 使用，禁止套在头像、插画或第三方 SVG 上。
  * 状态色从父组件语义继承，危险/锁定/收藏/生成不能全被改成同一种普通文字色。
  * hover、激活、按压、键盘焦点、禁用统一设计；不要仅缩字形却留下原生厚阴影。
+ * 默认清理已核对原生操作图标及其纯操作容器的投影/外发光，包含欢迎页、菜单、
+ * 工具、角色/Persona、预设和世界书的常态、悬停与选中状态；保留颜色与显隐反馈。
+ * 新主题可以主动重设阴影、发光或光晕，须在本模块按组件和状态设计，不能无意继承。
+ * filter 也承担 brightness/saturate 等状态反馈，只清理已确认的 drop-shadow 来源；
+ * 不重置图片、头像、SVG 插画、正文、第三方内容或整个面板的 filter。
  * 新扩展先核对真实组件再加入白名单，不添加全局 .fa、svg、img 通配规则。
  */
 body :is(.menu_button, .right_menu_button, .mes_button, .inline-drawer-icon, .custom-drawer-icon, .dragClose, .note-link-span):is(.fa, .fas, .far, .fa-solid, .fa-regular),
@@ -124,9 +134,48 @@ body :is(.menu_button, .right_menu_button, .list-group-item, .options-content > 
   /* 后续排除正文嵌入内容；独立消息操作仍位于正文之外。 */
   &:not(.mes_text *, .mes_reasoning *, .avatar *, .avatar-container img) {
     font-size: var(--tf-icon);
-    filter: none;
     text-shadow: none;
   }
+}
+/* 原生 * 设置 text-shadow；这里只补充已确认的 UI 字形，不重置通用 .fa 或内容节点。 */
+#top-settings-holder > .drawer > .drawer-toggle > .drawer-icon,
+#chat > .welcomePanel :is(.welcomeHeaderTitle > .mes_button, .welcomeHeaderTitle > .mes_button > i, .welcomeShortcuts > a > i, .welcomeShortcuts > button > i, .chatActions > button > i, .showMoreChats > small),
+#chat .mes[type="welcome"] .mes_text button.drawer-opener[data-target="sys-settings-button"] > i,
+#chat .mes[type="welcome"] .mes_text button.drawer-opener[data-target="rightNavHolder"] > i,
+#chat .mes[type="welcome"] .mes_text button.drawer-opener[data-target="extensions-settings-button"] > i,
+#send_form :is(#send_but, #mes_stop, #stscript_continue > i, #stscript_pause > i, #stscript_stop > i),
+#options .options-content > a > i,
+#chat .mes > .swipe_left,
+#chat .mes > .swipeRightBlock > .swipe_right,
+#chat .mes_reasoning_header > .mes_reasoning_arrow,
+body #select_chat_popup .PastChat_cross,
+#toast-container .toast-close-button {
+  text-shadow: none;
+}
+/* 原生媒体操作的 text-shadow 带 !important，仅对这组真实控件对应清理；保留 brightness。 */
+#chat .mes_media_wrapper :is(.mes_img_swipes, .mes_img_controls, .mes_video_controls) .right_menu_button {
+  text-shadow: none !important;
+}
+/* 父级 drop-shadow 会对整组操作合成投影，不能仅清理子图标。 */
+body .dragClose,
+#chat > .welcomePanel .welcomeHeaderTitle > .mes_button,
+#chat .mes > .mes_block > .ch_name :is(.mes_buttons .mes_button, .mes_edit_buttons),
+#chat .mes_reasoning_summary > .mes_reasoning_actions > .mes_button {
+  filter: none;
+}
+/* 只替换实际发光状态，保留群组按钮常态 brightness、颜色、opacity 与显隐。 */
+body #rm_group_members .group_member:not(.disabled) .right_menu_button[data-action="disable"]:hover,
+body #rm_group_members .group_member.disabled .right_menu_button[data-action="enable"],
+body #rm_group_members .right_menu_button[data-action="speak"]:hover,
+body #select_chat_popup .PastChat_cross:not(.disabled):hover {
+  filter: none;
+}
+/* 背景缩略图仅清理锁定/选中伪元素图标，图片与卡片本身不受影响。 */
+body #Backgrounds .bg_example.locked-background::after,
+body #Backgrounds .bg_example.selected-background::before,
+body #Backgrounds.bg-selection-mode #bg_menu_content .bg_example.folder-group-selected::before {
+  filter: none;
+  text-shadow: none;
 }
 body :is(.menu_button, .right_menu_button, .inline-drawer-icon, .custom-drawer-icon, .dragClose):is(.fa, .fas, .far, .fa-solid, .fa-regular):not(.mes_text *, .mes_reasoning *) {
   min-width: var(--tf-icon-hit);
@@ -169,6 +218,8 @@ body .select2-selection__choice__remove { font-size: var(--tf-icon); min-width: 
  * 不强制菜单项 display，不以高度裁掉插件动作；窄屏菜单不得伸出视口。
  * 所有展开页面须逐项设计背景、文字、边框、强调色、图标、分组和内部滚动条，
  * 不把顶部抽屉、输入辅助菜单或安全可识别的插件菜单漏成原生灰色。
+ * 所有菜单展开面的背景、材质、透明度与层级须主动设计，不能无意识沿用透明基线。
+ * 按菜单用途选择不同底面，确保叠在聊天/图片上仍可读；直接修改本模块的中性规则。
  */
 body select {
   color: var(--tf-text);
@@ -249,6 +300,9 @@ html { scrollbar-color: var(--tf-scroll-thumb) transparent; }
  * .drawer-content 的 openDrawer/closedDrawer、左右 fillLeft/fillRight、弹出与最大化
  * 均须检查；保留原生定位、层级、安全区和 JS 开关，不用 display:block 强制打开。
  * 内部 .inline-drawer-header/content 与 .inline-drawer-icon.up/down 同步设计。
+ * 顶部菜单及展开页、左右侧面板、设置页与折叠标题/内容的背景、材质、透明度和
+ * 层级都须重新设计；下方 transparent 只清除原生底面，不要求成品透明。
+ * 可按区域采用不同材质与深浅，保证文字对比；在此替换中性规则，不向文件末尾追加覆盖。
  */
 #top-settings-holder { color: var(--tf-text); }
 #top-bar { box-shadow: none; }
@@ -299,12 +353,26 @@ body #movingDivs > div { background-color: var(--tf-panel); border-color: var(--
  * 确定气泡或非气泡语言、留白、边界、长消息节奏、删除选择和隐藏消息提示。
  * 检查背景图片/视频、Fast UI、No Shadows；不得关掉用户背景或插入主题固定文案。
  * 欢迎页 .welcomePanel、.recentChat 和 #show_more_messages 也要有一致设计。
+ * 聊天主面板与消息容器的背景、材质、透明度、前后层次均须主动设计；不能因变量
+ * 回退或中性规则透明就直接保留。欢迎页与近期聊天列表也须在本模块落实底面方案。
  */
 #chat { background-color: var(--tf-chat); color: var(--tf-text); }
 #chat .mes { border-color: var(--tf-line); }
 #chat .mes[is_user="false"] { background-color: var(--tf-assistant); }
 #chat .mes[is_user="true"] { background-color: var(--tf-user); }
 #chat .mes_block { min-width: 0; }
+/* @design 欢迎页快捷入口
+ * .welcomePanel .welcomeShortcuts 必须独立主题化，不能以原生按钮外观作为成品。
+ * API 连接、角色管理、扩展程序三个入口必须逐项设计，并保持原有动作和 data-target。
+ * 1.19.0 的三个入口在 welcome.html 的 drawer-opener 按钮中，data-target 分别为
+ * sys-settings-button、rightNavHolder、extensions-settings-button；它们位于系统欢迎消息，
+ * 不在 welcomePanel.html 的 welcomeShortcuts 内。后者实际含文档/GitHub/Discord/临时聊天。
+ * 两组入口均须覆盖，按目标版本真实 DOM 定位，不虚构选择器或移动/替换功能入口。
+ * 主动设计按钮容器及背景、图标尺寸/颜色/风格、文字层级与间距、边框/形状/材质；
+ * 覆盖 hover、active、focus-visible、适用的选中/禁用状态和反馈，图标与点击区分离。
+ * 设计桌面/移动端的排列、换行与文字显示；可自由构图，但不裁切操作目标或遮挡点击。
+ * 背景与透明度须主动决定，不能沿用中性透明值或仅替换按钮文字颜色。
+ */
 #chat :is(.welcomePanel, .recentChat) { border-color: var(--tf-line); }
 #show_more_messages { color: var(--tf-accent); }
 
@@ -607,6 +675,8 @@ html:has(#qrq-auto-shrink-style-tag) body:not(.qra-disabled) #send_form #qr--bar
  * 维持拖动排序、原生状态和数值编辑；下拉复用第 03 节，滑杆复用第 16 节。
  * 启用/禁用、检查/编辑中的条目、hover/focus-within、ui-sortable-helper/placeholder
  * 均须设计；1.19.0 没有持久 selected 类，编辑入口焦点用 focus-within，不虚构状态。
+ * 管理器、预设条目及列表容器的背景、材质、透明度和视觉层级均需主动设计；下方
+ * transparent 仅清除黑灰底，不要求永久透明。直接改本模块中性规则并协调各状态对比。
  */
 #completion_prompt_manager { min-width: 0; }
 /* 双 ID 对应原生高优先级；text_pole 的底面也在此清理。 */
@@ -724,6 +794,8 @@ body .ui-slider.ui-state-disabled .ui-slider-handle { filter: none; cursor: not-
  * Toast 的 success/info/warning/error、标题/正文/关闭/进度条需有统一语义且可区分。
  * 设计 #preloader、#load-spinner、连接/生成/导入等待、错误/空状态；保留真实文案和状态图标。
  * 不通过 transform/opacity 的全局重置破坏 Toast 或弹窗脚本显隐。
+ * 弹窗、浮动面板与遮罩分别设计背景、材质、透明度和层级，不无意识保留透明基线；
+ * 可采用不同的底面方案，保证叠层文字可读，在本模块修改中性规则，不在末尾覆盖。
  */
 body .popup { color: var(--tf-text); background-color: var(--tf-panel); border-color: var(--tf-line); }
 body .popup::backdrop { background-color: color-mix(in srgb, CanvasText 30%, transparent); }
