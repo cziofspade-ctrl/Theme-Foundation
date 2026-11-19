@@ -1,0 +1,13 @@
+{
+  "name": "Theme Foundation — Design Copy",
+  "main_text_color": "rgba(224, 224, 224, 1)",
+  "italics_text_color": "rgba(174, 180, 190, 1)",
+  "underline_text_color": "rgba(200, 205, 212, 1)",
+  "quote_text_color": "rgba(148, 183, 214, 1)",
+  "blur_tint_color": "rgba(32, 34, 38, 1)",
+  "chat_tint_color": "rgba(24, 26, 30, 1)",
+  "user_mes_blur_tint_color": "rgba(40, 43, 48, 0.6)",
+  "bot_mes_blur_tint_color": "rgba(32, 35, 40, 0.6)",
+  "shadow_color": "rgba(0, 0, 0, 0)",
+  "border_color": "rgba(138, 146, 158, 0.35)"
+}
