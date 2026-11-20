@@ -21,6 +21,8 @@ export function buildTheme(source, config) {
   for (const key of colorKeys) {
     // The native main-color handler splits comma-separated rgba(); do not emit hex/color-mix/var().
     const value = config[key];
+    // Omitted colors inherit the active native theme; the foundation imposes no palette.
+    if (!Object.hasOwn(config, key)) continue;
     const match = typeof value === 'string' && value.match(/^rgba\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d*\.?\d+)\s*\)$/i);
     if (!match || match.slice(1, 4).some(v => +v > 255) || +match[4] > 1) {
       throw new Error(`${key} must be rgba(r, g, b, a), RGB 0–255 and alpha 0–1`);
@@ -46,8 +48,12 @@ function selfTest() {
   assert.throws(() => buildTheme(source, { ...config, quote_text_color: 'rgba(256, 0, 0, 1)' }), /rgba/);
   assert.throws(() => buildTheme(source, { ...config, border_color: 'rgba(0, 0, 0, 2)' }), /rgba/);
   assert.throws(() => buildTheme(source, { ...config, name: '' }), /name/);
-  assert.throws(() => buildTheme(source, { name: 'missing colors' }), /rgba/);
-  console.log('Passed 9 theme export checks.');
+  assert.deepEqual(Object.keys(buildTheme(source, { name: 'inherit colors' }).theme), ['name', 'custom_css']);
+  const partial = buildTheme(source, { name: 'partial colors', quote_text_color: 'rgba(1, 2, 3, 1)' });
+  assert.deepEqual(Object.keys(partial.theme), ['name', 'quote_text_color', 'custom_css']);
+  assert.equal(partial.theme.quote_text_color, 'rgba(1, 2, 3, 1)');
+  assert.throws(() => buildTheme(source, { name: 'explicit empty color', main_text_color: null }), /rgba/);
+  console.log('Passed 12 theme export checks.');
 }
 
 async function main(args) {
